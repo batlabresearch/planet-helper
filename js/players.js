@@ -3,7 +3,7 @@ import { S, players, me, peek, before, add, rename, setStage, MOST } from './sto
 import { PLANETS, BY } from './data.js';
 import { AGES } from './stages.js';
 import { PIC } from './models.js';
-import { say } from './voice.js';
+import { say, loadMore } from './voice.js';
 import { sfx, unlock } from './sfx.js';
 import { icon } from './icons.js';
 import { holdButton } from './parent.js';
@@ -40,7 +40,7 @@ export function drawForm(player, done, cancel) {
   }
   f.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; unlock(); no.textContent = '';
-    if (b.dataset.p) { pic = b.dataset.p; mark(); sfx.tap(); say(`{${pic}}!`); } else if (b.dataset.a) { age = +b.dataset.a; mark(); sfx.tap(); } else if (b.className === 'stop') cancel(); else ok();
+    if (b.dataset.p) { pic = b.dataset.p; mark(); sfx.tap(); say(`{${pic}}!`); } else if (b.dataset.a) { age = +b.dataset.a; if (age > 1) loadMore(); mark(); sfx.tap(); } else if (b.className === 'stop') cancel(); else ok();
   };
   name.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) name.blur(); }; name.oninput = () => { no.textContent = ''; }; mark();
 }

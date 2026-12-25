@@ -5,14 +5,14 @@ import { ctx, duck } from './sfx.js';
 
 const box = document.getElementById('say'), line = box.querySelector('p'), plate = box.querySelector('.names');
 const cells = Object.fromEntries(['en', 'ko', 'zh'].map(l => [l, plate.querySelector('.' + l)]));
-const clips = new Map(), ready = new Map(); let more = null;      // 's:sentence' or 'n:en-mars' -> [start, length, file]
+const clips = new Map(), ready = new Map(); let more = null, older = false;      // 's:sentence' or 'n:en-mars' -> [start, length, file]
 
 /** Loads one file that holds many voice clips. The .json says where each clip starts and how long it is. */
 async function pull(json, mp3, onStep) {
   for (let k = 0; k < 3; k++) try {
     const [i, r] = await Promise.all([json, mp3].map(u => fetch('voice/' + u, k ? { cache: 'reload' } : {}))); if (!i.ok || !r.ok) continue;
     const idx = await i.json(), parts = []; let n = 0;
-    for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); onStep?.(Math.min(1, (n += value.length) / idx.size)); }
+    for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onStep?.(Math.min(1, n / idx.size)); }
     if (n !== idx.size) continue; const pack = await new Blob(parts).arrayBuffer();
     for (const t in idx.lines) clips.set('s:' + t, [...idx.lines[t], pack]); for (const t in idx.names ?? {}) clips.set('n:' + t, [...idx.names[t], pack]);
     onStep?.(1); return true;
@@ -21,7 +21,7 @@ async function pull(json, mp3, onStep) {
 }
 export const loadVoice = onStep => pull('index.json', 'all.mp3', onStep);
 /** The sentences of stages 2 to 5 are a file of their own, loaded only when a stage needs them. */
-export const loadMore = onStep => more ??= pull('more.json', 'more.mp3', onStep).then(ok => { if (!ok) more = null; return ok; });
+export const loadMore = onStep => { older = true; return more ??= pull('more.json', 'more.mp3', onStep).then(ok => { if (!ok) more = null; return ok; }); };
 async function clip(at) {
   const ac = ctx(); if (!at || !ac) return null;
   if (!ready.has(at)) { ready.set(at, await ac.decodeAudioData(at[2].slice(at[0], at[0] + at[1]))); if (ready.size > 60) ready.delete(ready.keys().next().value); }
@@ -35,7 +35,7 @@ const seen = async () => { while (document.hidden) await new Promise(r => docume
 const cut = () => { const s = src; src = null; talking = false; if (s) duck(false); try { s?.stop(); } catch { /* already over */ } };
 
 async function speak(key, text, l, my) {
-  if (!clips.has(key) && more) { await more; if (my !== run) return; }
+  if (!clips.has(key) && older) { await loadMore(); if (my !== run) return; }
   const at = clips.get(key); window.__heard?.push([l, text, at ? 'file' : 'MISSING']);
   if (window.__fast) return wait(130);
   await seen(); let b = null; try { b = await clip(at); } catch { /* shown as text only */ }
