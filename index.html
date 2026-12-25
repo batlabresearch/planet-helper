@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planet Helper</title>
+<meta name="description" content="A touch game about the solar system for young children. The child turns a 3D solar system, launches a rocket with a countdown, washes planets, delivers letters by clue, and paints a new planet, then decorates a space station with the stars earned. Planet names are spoken in English, Korean and Chinese; everything else is in English.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1d29">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="layer"></div>
+<div id="say" aria-live="polite"><p></p><div class="names" hidden><b class="en" lang="en"></b><b class="ko" lang="ko"></b><b class="zh" lang="zh-CN"></b></div></div>
+<button id="home" class="round" aria-label="Home"></button>
+<div id="stars" aria-label="Stars"></div>
+<button id="me" hidden aria-label="Who is playing"></button>
+<div id="veil" class="on"></div>
+<div id="start"><h1>Planet Helper</h1><button id="play" aria-label="Start"></button><div class="load"><i></i></div><p></p><div id="players"></div></div>
+<button id="gear" aria-label="부모 화면. 1.5초 동안 누르세요"></button>
+<dialog id="parent" lang="ko"></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
