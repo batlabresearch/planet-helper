@@ -1,6 +1,6 @@
 # Planet Helper
 
-[![웃고 있는 태양과 여덟 행성, 그리고 지구에서 날아오르는 로켓](og.jpg)](https://batlabresearch.github.io/planet-helper/)
+[![웃고 있는 태양과 여덟 행성, 그리고 지구에서 날아오르는 로켓](share-2.jpg)](https://batlabresearch.github.io/planet-helper/)
 
 태블릿에서 손으로 만지며 노는 태양계 놀이 앱입니다. 만 3세부터 7세까지, 나이마다 놀이 내용이 달라집니다.
 
