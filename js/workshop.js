@@ -100,7 +100,7 @@ define('workshop', (_, { root, finish }) => {
     const my = mixing = ++mixes; wait(380).then(() => { if (mixing !== my) return; tween(500, k => { if (mixing === my) fill(from.map((n, i) => n + (to[i] - n) * k)); }).then(() => { if (mixing === my) mixing = 0; }); tween(500, k => p.scale.setScalar(1 + .07 * k), ease.hop); });
     const has = ['r', 'y', 'b'].filter(k => amt[k]).join(''); say(c === '0' ? 'A new start!' : c === 'w' ? (has ? 'White makes it lighter!' : 'White!') : has.length > 1 ? NAMES[has] : NAMES[c] + '!');
   }
-  const keep = () => { undo.push([x.getImageData(0, 0, cw, ch), base, { ...amt }, drew]); if (undo.length > 8) undo.shift(); };
+  const keep = () => { undo.push([x.getImageData(0, 0, cw, ch), base, { ...amt }, drew]); if (undo.length > 30) undo.shift(); };      // 2 MB each
   function back() { settle(); const u = undo.pop(); sfx.wipe(); if (!u) return; x.putImageData(u[0], 0, 0); base = u[1]; amt = u[2]; drew = u[3]; map.needsUpdate = true; }
 
   /* finger painting; the line follows the finger softly so it always looks smooth */
