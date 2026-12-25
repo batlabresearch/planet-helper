@@ -48,7 +48,7 @@ define('workshop', (_, { root, finish }) => {
   const inset = el('<div class="inset" hidden></div>');       // the way around the Sun, the seasons, the thermometer
   const paper = wants.length ? el(`<div class="order${st === 4 ? ' text' : ''}">${wants.map(w => `<button class="line" data-k="${w.k}">${st === 4 ? ear : badge(w)}<span>${rich(w.t)}</span></button>`).join('')}</div>`) : null;
   // a phone held upright: the tools stand in a row right above the order, and the planet gets the room that is left
-  const place = () => { const row = !!paper && st < 5 && W < 600 && W < H, y = row ? paper.getBoundingClientRect().top - 66 : 0; tabs.classList.toggle('low', row); tabs.style.top = row ? `${y}px` : ''; far = row ? Math.max(1, W * 3.4 / 5.6 / (y - 96)) : 1; camera.clearViewOffset(); cam();
+  const place = () => { const row = !!paper && st < 5 && W < 600 && W < H, y = row ? (tab === 'draw' ? tray : paper).getBoundingClientRect().top - 66 : 0; tabs.classList.toggle('low', row); tabs.style.top = row ? `${y}px` : ''; far = row ? Math.max(1, W * 3.4 / 5.6 / (y - 96)) : 1; camera.clearViewOffset(); cam();
     if (row) camera.setViewOffset(W, H, 0, (1 - new THREE.Vector3().project(camera).y) / 2 * H - (y + 92) / 2, W, H); };
   if (paper) new ResizeObserver(() => { if (paper.isConnected) place(); }).observe(paper);
   const readOrder = () => readAll(wants.map((w, i) => [paper.children[i], w.t]));
@@ -64,9 +64,10 @@ define('workshop', (_, { root, finish }) => {
     if (k === 'mix') { tray.innerHTML = POTS.map(([c, h, n]) => `<button class="pot" data-c="${c}" aria-label="${n}" style="--c:${h}"><svg viewBox="0 0 100 110"><path d="M14 34H86L80 96Q79 106 68 106H32Q21 106 20 96Z" fill="#FFF1D6"/><path d="M17 56H83L80 96Q79 106 68 106H32Q21 106 20 96Z" fill="var(--c)"/><ellipse cx="50" cy="32" rx="40" ry="14" fill="#E3C89B"/><ellipse cx="50" cy="32" rx="33" ry="10" fill="var(--c)"/></svg></button>`).join('') + `<button class="mini" data-c="0" aria-label="Start again">${icon('undo')}</button>`; if (!silent) say('Mix the paint! Which color do you like?'); }
     if (k === 'draw') { drawTray(); say('Pick a color. Now draw on the planet with your finger!'); }
     if (k === 'dress') { dressTray(); if (!silent) say('Tap a ring. Tap some moons!'); }
-    if (k === 'clock' || k === 'lean') pickTray(); inset.hidden = !(k === 'clock' && look.year !== null || k === 'lean' && look.lean !== null); drawInset(); shape(); showClue();
+    if (k === 'clock' || k === 'lean') pickTray(); inset.hidden = !(k === 'clock' && look.year !== null || k === 'lean' && look.lean !== null); drawInset(); shape(); showClue(); if (paper) place();
   }
-  const drawTray = () => { tray.innerHTML = [['brush', 'brush'], ['spot', 'spot'], ['stripe', 'stripe'], ['swirl', 'swirl'], ['star', 'star']].map(([t, i]) => `<button class="tool ${t === tool ? 'on' : ''}" data-t="${t}" aria-label="${t}">${icon(i)}</button>`).join('') + '<hr>' + PENS.map(c => `<button class="ink ${c === pen ? 'on' : ''}" data-p="${c}" aria-label="color" style="--c:${c}"></button>`).join('') + `<button class="mini" data-u="1" aria-label="Undo">${icon('undo')}</button>`; };
+  const drawTray = () => { tray.innerHTML = [['brush', 'brush'], ['spot', 'spot'], ['stripe', 'stripe'], ['swirl', 'swirl'], ['star', 'star']].map(([t, i]) => `<button class="tool ${t === tool ? 'on' : ''}" data-t="${t}" aria-label="${t}">${icon(i)}</button>`).join('') + '<hr>' + PENS.map(c => `<button class="ink ${c === pen ? 'on' : ''}" data-p="${c}" aria-label="color" style="--c:${c}"></button>`).join('') + `<button class="mini" data-u="1" aria-label="Undo">${icon('undo')}</button>`; more(); };
+  const more = () => tray.querySelector('[data-u]')?.classList.toggle('none', !undo.length);      // pale when there is nothing to take back
   const dressTray = () => { tray.innerHTML = RINGS.map(c => `<button class="tool ${c === look.ring ? 'on' : ''}" data-r="${c}" aria-label="${c ? 'ring' : 'no ring'}"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#12303f"/><circle cx="50" cy="50" r="22" fill="#9FB4BF"/>${c ? `<path d="M31 57Q10 70 16 75T63 61 84 27 69 42" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>` : ''}</svg></button>`).join('') + '<hr>' + [0, 1, 2, 3].map(n => `<button class="tool ${n === look.moons ? 'on' : ''}" data-m="${n}" aria-label="${n} moons"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#12303f"/><circle cx="50" cy="50" r="20" fill="#9FB4BF"/>${[[82, 26], [18, 34], [70, 86]].slice(0, n).map(([a, b]) => `<circle cx="${a}" cy="${b}" r="10" fill="#FFF1D6"/>`).join('')}</svg></button>`).join(''); };
 
   const TRAYS = { clock: [['day', ['spin0', 'spin1']], ['year', ['orb0', 'orb1']]], lean: [['lean', ['lean0', 'lean1', 'lean2']]], lab: [['air', ['air0', 'air1', 'air2']], ['size', ['size0', 'size1', 'size2']]] };
@@ -100,8 +101,8 @@ define('workshop', (_, { root, finish }) => {
     const my = mixing = ++mixes; wait(380).then(() => { if (mixing !== my) return; tween(500, k => { if (mixing === my) fill(from.map((n, i) => n + (to[i] - n) * k)); }).then(() => { if (mixing === my) mixing = 0; }); tween(500, k => p.scale.setScalar(1 + .07 * k), ease.hop); });
     const has = ['r', 'y', 'b'].filter(k => amt[k]).join(''); say(c === '0' ? 'A new start!' : c === 'w' ? (has ? 'White makes it lighter!' : 'White!') : has.length > 1 ? NAMES[has] : NAMES[c] + '!');
   }
-  const keep = () => { undo.push([x.getImageData(0, 0, cw, ch), base, { ...amt }, drew]); if (undo.length > 30) undo.shift(); };      // 2 MB each
-  function back() { settle(); const u = undo.pop(); sfx.wipe(); if (!u) return; x.putImageData(u[0], 0, 0); base = u[1]; amt = u[2]; drew = u[3]; map.needsUpdate = true; }
+  const keep = () => { undo.push([x.getImageData(0, 0, cw, ch), base, { ...amt }, drew]); if (undo.length > 30) undo.shift(); more(); };      // 2 MB each
+  function back() { settle(); const u = undo.pop(); more(); if (!u) return sfx.soft(); sfx.wipe(); x.putImageData(u[0], 0, 0); base = u[1]; amt = u[2]; drew = u[3]; map.needsUpdate = true; }
 
   /* finger painting; the line follows the finger softly so it always looks smooth */
   let last = null, turning = false, sx = 0, sy = 0;

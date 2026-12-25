@@ -8,7 +8,7 @@
 <script>
 // a phone on its side is too low for the games: show it the tablet layout, made smaller
 (() => { const v = document.querySelector('meta[name=viewport]'), was = v.content, o = screen.orientation, side = matchMedia('(orientation:landscape)');
-  const fit = () => { const w = Math.max(screen.width, screen.height), h = Math.min(screen.width, screen.height), flat = h < 520 && (o ? o.type.startsWith('landscape') : side.matches), c = flat ? `width=${Math.round(w * 600 / h)},user-scalable=no` : was; if (v.content !== c) v.content = c; };
+  const fit = () => { const w = Math.max(screen.width, screen.height), h = Math.min(screen.width, screen.height), flat = h < 520 && (o ? o.type.startsWith('landscape') : side.matches), c = flat ? `width=${Math.round(w * 600 / h)},user-scalable=no` : was; if (v.content !== c) v.content = c; if (flat && document.fullscreenElement) document.exitFullscreen().catch(() => { }); };      // the full screen of a browser takes no notice of the width asked for here
   fit(); o?.addEventListener ? o.addEventListener('change', fit) : side.addEventListener('change', fit); })();
 </script>
 <meta name="theme-color" content="#0b1d29">

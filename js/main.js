@@ -1,4 +1,5 @@
 // Start screen, moving between scenes, the daily mission, and the time limit.
+import './press.js';
 import { go, loadTextures, buildSky, resize, where, flag } from './world.js';
 import { drawPictures, PIC } from './models.js';
 import { hush, loadVoice, loadMore, say, talking } from './voice.js';
@@ -59,7 +60,7 @@ holdButton($('#gear'), () => { hint.classList.remove('on'); parent(); }, () => {
 /* ---------- who is playing ---------- */
 /** Has to be called by a touch: only then the browser allows sound and the full screen. */
 function enter(p) {
-  unlock(); sfx.yay(); use(p); if (grown()) loadMore(); clear(); showStars(); showMe(); start.hidden = true; document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => { });
+  unlock(); sfx.yay(); use(p); if (grown()) loadMore(); clear(); showStars(); showMe(); start.hidden = true; if ($('meta[name=viewport]').content.startsWith('width=device')) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => { });      // not for a phone on its side, see index.html
   home();
   try { navigator.storage?.persist?.().catch(() => { }); } catch { /* a locked frame may refuse */ }      // asks Chrome not to clear the child's things on its own
 }
