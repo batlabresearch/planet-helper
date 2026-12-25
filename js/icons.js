@@ -16,7 +16,7 @@ const I = {
   cards: '<rect x="12" y="20" width="44" height="62" rx="8" fill="#1F8A83" transform="rotate(-12 34 51)"/><rect x="40" y="16" width="46" height="66" rx="8" fill="#FFC62E" transform="rotate(7 63 49)"/><circle cx="63" cy="48" r="14" fill="#FF5B37"/><path d="M42 56Q62 58 84 40" stroke="#FFF1D6" stroke-width="5" fill="none" stroke-linecap="round"/>',
   drops: '<path d="M34 14C46 32 54 42 54 54A20 20 0 0 1 14 54C14 42 22 32 34 14Z" fill="#E8362B"/><path d="M68 34C78 50 86 58 86 69A18 18 0 0 1 50 69C50 58 58 50 68 34Z" fill="#2166D8"/>',
   brush: '<path d="M88 12Q94 18 88 26L56 62 40 46 76 12Q82 7 88 12Z" fill="#E3B77A"/><path d="M38 48 54 64Q52 86 14 88 24 78 22 66 24 50 38 48Z" fill="#FF5B37"/>',
-  ringed: '<circle cx="50" cy="50" r="26" fill="#3F7FD0"/><path d="M26 58Q2 74 8 80T66 64 92 20 72 38" fill="none" stroke="#FF5B37" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>',
+  ringed: '<circle cx="50" cy="50" r="26" fill="#3F7FD0"/><path d="M24 44C12 46 6 49 6 53C6 60 26 64 50 64S94 60 94 53C94 49 88 46 76 44" transform="rotate(-25 50 50)" fill="none" stroke="#FF5B37" stroke-width="9" stroke-linecap="round"/>',
   spot: '<circle cx="36" cy="40" r="20" fill="#1F8A83"/><circle cx="70" cy="64" r="15" fill="#1F8A83"/><circle cx="68" cy="24" r="9" fill="#1F8A83"/>',
   stripe: '<g stroke="#E86A92" stroke-width="13" stroke-linecap="round" fill="none"><path d="M12 28Q30 20 50 28T88 28M12 52Q30 44 50 52T88 52M12 76Q30 68 50 76T88 76"/></g>',
   swirl: '<path d="M52 52Q58 42 46 40 30 42 34 58 42 74 62 68 80 58 74 36 60 14 34 20 10 32 14 60 24 88 56 88" fill="none" stroke="#8A4FC4" stroke-width="10" stroke-linecap="round"/>',

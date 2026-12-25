@@ -38,7 +38,8 @@ define('workshop', (_, { root, finish }) => {
     if (st === 4 && !u.rod) { u.rod = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, 4.1, 12), new THREE.MeshBasicMaterial({ color: 0xffc62e })); u.tilt.add(u.rod); } if (u.rod) u.rod.visible = tab === 'lean';
     if (lab) { if (!u.air) p.add(u.air = halo(1.5)); u.air.userData.set(look.air); } else if (u.air) u.air.visible = false;
   }
-  const cam = () => { const wide = W > H; camera.position.set(wide && paper ? .55 : 0, .3, fit(wide ? 7.6 : 5.6, wide && paper ? 6.8 : 6.1)); camera.lookAt(wide && paper ? .55 : 0, wide ? -.62 : paper ? -1.3 : -.8, 0); camera.updateMatrixWorld(); };
+  let far = 1;
+  const cam = () => { const wide = W > H; camera.position.set(wide && paper ? .55 : 0, .3, fit(wide ? 7.6 : 5.6 * far, wide && paper ? 6.8 : 6.1)); camera.lookAt(wide && paper ? .55 : 0, wide ? -.62 : paper ? -1.3 : -.8, 0); camera.updateMatrixWorld(); };
 
   let tab = 'mix', pen = PENS[0], tool = 'brush', undo = [];
   const tabs = el(`<div class="tabs">${[['mix', 'drops', 'Mix'], ['draw', 'brush', 'Draw'], ['dress', 'ringed', 'Rings'], ...(st === 3 || st === 4 ? [['clock', 'clock', 'Day and year']] : []), ...(st === 4 ? [['lean', 'lean', 'Lean']] : [])].filter(q => st < 5 || q[0] !== 'mix').map(([k, i, t]) => `<button data-k="${k}" aria-label="${t}">${icon(i)}</button>`).join('')}</div>`);
@@ -46,6 +47,10 @@ define('workshop', (_, { root, finish }) => {
   const ok = el(`<button class="done" aria-label="Done">${icon('check')}</button>`, () => lab ? test() : send());
   const inset = el('<div class="inset" hidden></div>');       // the way around the Sun, the seasons, the thermometer
   const paper = wants.length ? el(`<div class="order${st === 4 ? ' text' : ''}">${wants.map(w => `<button class="line" data-k="${w.k}">${st === 4 ? ear : badge(w)}<span>${rich(w.t)}</span></button>`).join('')}</div>`) : null;
+  // a phone held upright: the tools stand in a row right above the order, and the planet gets the room that is left
+  const place = () => { const row = !!paper && st < 5 && W < 600 && W < H, y = row ? paper.getBoundingClientRect().top - 66 : 0; tabs.classList.toggle('low', row); tabs.style.top = row ? `${y}px` : ''; far = row ? Math.max(1, W * 3.4 / 5.6 / (y - 96)) : 1; camera.clearViewOffset(); cam();
+    if (row) camera.setViewOffset(W, H, 0, (1 - new THREE.Vector3().project(camera).y) / 2 * H - (y + 92) / 2, W, H); };
+  if (paper) new ResizeObserver(() => { if (paper.isConnected) place(); }).observe(paper);
   const readOrder = () => readAll(wants.map((w, i) => [paper.children[i], w.t]));
   if (paper) paper.onclick = e => { const b = e.target.closest('.line'); if (b && !busy) readAll([[b, wants.find(w => w.k === b.dataset.k).t]]); };
   const met = w => { const has = ['r', 'y', 'b'].filter(k => amt[k]).join(''); return w.c ? (w.c.endsWith('w') ? has === w.c[0] && amt.w > 0 : has === w.c) : w.m !== undefined ? look.moons === w.m : w.r !== undefined ? !!look.ring === !!w.r : w.d !== undefined ? look.day === w.d : w.y !== undefined ? look.year === w.y : w.s !== undefined ? look.lean === w.s : w.p !== undefined ? look.size === w.p : false; };
@@ -153,9 +158,9 @@ define('workshop', (_, { root, finish }) => {
       { say: 'Then tap this one, to add rings and moons.', at: () => [mid(tabOf('dress'))] }, { say: 'When you finish, tap the red button.', at: () => [mid(ok)] }, { say: 'Your turn!' }]);
     say('Mix the paint! Which color do you like?');
   }
-  build(); cam(); if (lab) { tab = 'lab'; tabs.hidden = true; inset.hidden = false; drawInset(); pickTray(); x.drawImage(land(cw, ch, 'dry'), 0, 0); map.needsUpdate = true; } teach(); const helpB = helpButton(teach);
+  build(); place(); if (lab) { tab = 'lab'; tabs.hidden = true; inset.hidden = false; drawInset(); pickTray(); x.drawImage(land(cw, ch, 'dry'), 0, 0); map.needsUpdate = true; } teach(); const helpB = helpButton(teach);
   return {
-    resize: cam,
+    resize: place,
     down(a, b) { last = null; sx = a; sy = b; const uv = tab === 'draw' && uvAt(a, b); turning = !uv; if (uv) { settle(); keep(); mark(uv); } },
     move(a, b, dx, dy) { if (turning) { const r = p.userData.ball.rotation, k = 1 / (pxPer(p.position) * 1.5); r.y += dx * k; r.x = Math.max(-.9, Math.min(.9, r.x + dy * k)); return; } if (tool !== 'brush') return; sx += (a - sx) * .55; sy += (b - sy) * .55; const uv = uvAt(sx, sy); if (uv) mark(uv); else last = null; },
     up() { last = null; }, update(dt, t) { cam(); p.userData.tick(dt, t); },

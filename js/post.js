@@ -18,14 +18,20 @@ define('post', ({ avoid, rounds = 3 }, { root, finish }) => {
   const st = S.stage.post, G = POST[st], read = st > 3; let total = 0, facts = [], paper = null, grid = null;
   const need = S.level.post; let list = [], width = 10, target = '', clue = null, busy = true, miss = 0, idle = 0, near = null;
   const mail = el('<button class="mail" aria-label="Letter"><svg viewBox="0 0 200 140"><rect x="6" y="10" width="188" height="122" rx="16" fill="#FFF1D6"/><path d="M10 122 80 66M190 122 120 66" stroke="#E3C89B" stroke-width="6" stroke-linecap="round"/><path d="M8 24Q8 10 24 10H176Q192 10 192 24L112 84Q100 92 88 84Z" fill="#FFE0A6"/><circle cx="100" cy="80" r="19" fill="#FF5B37"/><path d="m100 69 3.6 7.4 8 1.1-5.9 5.6 1.5 8-7.2-3.9-7.2 3.9 1.5-8-5.9-5.6 8-1.1Z" fill="#FFF1D6"/></svg></button>');
-  const cam = () => { const h = (W > H ? 7.2 : 9) + (st > 1 ? 1.6 : 0), y = st === 1 ? -.75 : W > H ? -1.2 : st < 5 ? -2.6 : -4.4; camera.position.set(0, y + 1.95, fit(width + 1.4, h)); camera.lookAt(0, y, 0); camera.updateMatrixWorld(); };
+  let side = 1.4;
+  const cam = () => { const h = (W > H ? 7.2 : 9) + (st > 1 ? 1.6 : 0), y = st === 1 ? -.75 : W > H ? -1.2 : st < 5 ? -2.6 : -4.4; camera.position.set(0, y + 1.95, fit(width + side, h)); camera.lookAt(0, y, 0); camera.updateMatrixWorld(); };
+  // a phone held upright: the letter with the clues sits right above the table, and the planets stay above the envelope instead of behind it
+  const place = () => { side = 1.4; camera.clearViewOffset(); if (paper && grid) paper.style.bottom = W > H ? '' : `${H - grid.getBoundingClientRect().top + 16}px`;
+    if (!(paper && W < 600 && W < H)) return cam();
+    const top = paper.getBoundingClientRect().top - mail.offsetHeight * 1.12, low = top < 270, to = low ? Math.max(118, top - 42) : (top + 96) / 2; if (low) side = 3; cam();   // a low row also leaves room for the ? button
+    const at = (1 - new THREE.Vector3(0, .1, 0).project(camera).y) / 2 * H; camera.setViewOffset(W, H, low ? -.8 * W / (width + side) : 0, at - to, W, H); };
 
   async function round() {
     busy = true; miss = 0; near = null; list.forEach(free); target = bag.shift(); let ids; if (st > 1) { const q = [null, null, twoClues, logicClues, wroteIt, tableClues][st](target); ids = q.list; facts = q.clues; write(ids); }
     else { clue = pick(BY[target].clues); const others = shuffle(PLANETS.filter(p => p.id !== target && !clue.no?.includes(p.id)).map(p => p.id)).slice(0, need - 1); ids = PLANETS.map(p => p.id).filter(i => i === target || others.includes(i)); }   // always in order from the Sun
     const span = i => BY[i].row * (i === 'saturn' ? 2.1 : 1.12) + .35; let x = 2.1;
     list = ids.map(i => { const p = makePlanet(i, BY[i].row, { face: true }); p.userData.face.userData.s.talk = false; x += span(i); p.position.set(x, .1, 0); x += span(i); root.add(p); return p; });
-    width = x; list.forEach(p => { p.position.x -= x / 2; p.userData.home = p.position.x; }); sun.position.set(-x / 2 - 1.5, .1, -.5); sunL.position.set(-x / 2, .6, 2.5); cam();
+    width = x; list.forEach(p => { p.position.x -= x / 2; p.userData.home = p.position.x; }); sun.position.set(-x / 2 - 1.5, .1, -.5); sunL.position.set(-x / 2, .6, 2.5); place();
     list.forEach((p, i) => { p.scale.setScalar(.001); setTimeout(() => sfx.bloop(i), 200 + i * 160); wait(200 + i * 160).then(() => tween(500, k => p.scale.setScalar(Math.max(.001, k)), ease.back)); });
     reset(); mail.classList.add('on'); await wait(500 + ids.length * 160); if (first) { first = false; await teach(); }
     busy = false; idle = 0; tell(true);
@@ -34,7 +40,7 @@ define('post', ({ avoid, rounds = 3 }, { root, finish }) => {
   function write(ids) {
     paper?.remove(); paper = el(`<div class="paper${st === 5 ? ' half' : ''}">${facts.map((c, i) => `<button class="line" data-i="${i}">${ear}<span>${rich(c.t)}</span></button>`).join('')}</div>`);
     paper.onclick = e => { const b = e.target.closest('.line'); if (!b || busy) return; idle = 0; readAll([[b, facts[b.dataset.i].t]]); };
-    grid?.remove(); if (st === 5) grid = el(`<div class="grid">${table(ids)}</div>`);
+    grid?.remove(); if (st === 5) { const g = grid = el(`<div class="grid">${table(ids)}</div>`); new ResizeObserver(() => { if (g.isConnected && !drag) { place(); reset(); } }).observe(g); }
   }
   async function tell(start) {
     if (st === 1) return say(`This letter is for ${clue.t}.`);
@@ -74,7 +80,7 @@ define('post', ({ avoid, rounds = 3 }, { root, finish }) => {
   }
   round();
   return {
-    resize() { cam(); if (!drag) reset(); },
+    resize() { place(); if (!drag) reset(); },
     tap(x, y) { if (busy) return; const p = hitOf(x, y, 40); if (p) give(p); },      // tapping works as well as dragging
     update(dt, t) {
       cam(); sun.userData.tick(dt, t);

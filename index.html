@@ -5,6 +5,12 @@
 <title>Planet Helper</title>
 <meta name="description" content="A touch game about the solar system for young children. The child turns a 3D solar system, launches a rocket with a countdown, washes planets, delivers letters by clue, and paints a new planet, then decorates a space station with the stars earned. Planet names are spoken in English, Korean and Chinese; everything else is in English.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<script>
+// a phone on its side is too low for the games: show it the tablet layout, made smaller
+(() => { const v = document.querySelector('meta[name=viewport]'), was = v.content, o = screen.orientation, side = matchMedia('(orientation:landscape)');
+  const fit = () => { const w = Math.max(screen.width, screen.height), h = Math.min(screen.width, screen.height), flat = h < 520 && (o ? o.type.startsWith('landscape') : side.matches), c = flat ? `width=${Math.round(w * 600 / h)},user-scalable=no` : was; if (v.content !== c) v.content = c; };
+  fit(); o?.addEventListener ? o.addEventListener('change', fit) : side.addEventListener('change', fit); })();
+</script>
 <meta name="theme-color" content="#0b1d29">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">

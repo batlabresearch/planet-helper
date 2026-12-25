@@ -20,7 +20,7 @@
 | 자료 | 출처 | 조건 |
 |---|---|---|
 | 행성 사진과 별 지도 (`tex/`) | [Solar System Scope](https://www.solarsystemscope.com/textures/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), 크기를 줄이거나 다시 그려 사용 |
-| 글꼴 (`fonts/`) | Quicksand, Jua, LXGW WenKai TC | [SIL OFL 1.1](licenses/OFL-1.1.txt), 필요한 글자만 남김 |
+| 글꼴 (`fonts/`) | Quicksand, Jua, LXGW WenKai TC, Noto Sans KR | [SIL OFL 1.1](licenses/OFL-1.1.txt), 필요한 글자만 남김 |
 | 3D (`js/vendor/three.js`) | [three.js](https://threejs.org) | [MIT](licenses/three.js-MIT.txt) |
 | 영어와 한국어 음성 | Qwen3-TTS로 만든 합성 음성 | Apache 2.0 |
 | 중국어 음성 | Matcha-TTS와 Baker 음성 자료로 만든 합성 음성 | **비상업용** |

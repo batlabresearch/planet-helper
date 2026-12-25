@@ -62,7 +62,7 @@ export function go(name, params = {}) {
     if (my !== nav) return;
     close(); where = name; document.body.dataset.scene = name;
     const root = new THREE.Group(); scene.add(root);
-    camera.up.set(0, 1, 0); sky.rotation.set(0, 0, 0);
+    camera.up.set(0, 1, 0); camera.clearViewOffset(); sky.rotation.set(0, 0, 0);
     const real = !!space && name === 'home'; if (space) space.visible = real; sky.visible = !real; scene.background.set(real ? 0x000000 : 0x0a2230);
     cur = { root, ...makers[name](params, { root, finish: r => { if (my === nav) res(r); } }) };
     resize(); veil.classList.remove('on');
