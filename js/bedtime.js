@@ -1,4 +1,4 @@
-// The end of every day looks the same: the planets fall asleep to a lullaby.
+// The end of every day looks the same: the planets fall asleep to a lullaby, and the light goes down.
 import { THREE, define, camera, fit, tween, wait, ease, el, toScreen, W, H } from './world.js';
 import { makePlanet } from './models.js';
 import { say } from './voice.js';
@@ -10,8 +10,8 @@ define('bedtime', ({ locked = false, again = false }, { root, finish }) => {
   const key = new THREE.DirectionalLight(0xe4ecff, 2.6); key.position.set(-5, 6, 6); const amb = new THREE.HemisphereLight(0xdbe6ff, 0x5a6580, 1); root.add(key, amb);
   const list = PLANETS.map(d => { const r = .45 + d.row * .42, p = makePlanet(d.id, r, { face: true }); p.userData.spin = 0; p.userData.nod = Math.random() * 6; root.add(p); return p; });
   const lay = () => { const wide = W > H, n = wide ? 4 : 2, gx = 3.05, gy = wide ? 2.75 : 2.5; list.forEach((p, i) => { const c = i % n, r = i / n | 0; p.userData.x = (c - (n - 1) / 2) * gx; p.userData.y = ((8 / n - 1) / 2 - r) * gy + (c % 2 ? -.18 : .12); }); camera.position.set(0, 0, fit(n * gx + .5, 8 / n * gy + (wide ? 2.2 : 3))); camera.lookAt(0, wide ? .1 : 0, 0); };
-  lay(); const zs = []; let asleep = again;
-  const nap = () => { list.forEach((p, i) => wait(again ? 0 : i * 260).then(() => { p.userData.face.userData.s.sleep = true; })); tween(again ? 1 : 5000, k => { key.intensity = 2.6 - 1.4 * k; amb.intensity = 1 - .35 * k; }); asleep = true; };
+  lay(); let asleep = again; const dusk = el(`<div class="dusk${again ? ' soon' : ''}"></div>`);      // over everything: the whole screen gets dark slowly with the lullaby, never black
+  const nap = () => { list.forEach((p, i) => wait(again ? 0 : i * 260).then(() => { p.userData.face.userData.s.sleep = true; })); tween(again ? 1 : 5000, k => { key.intensity = 2.6 - 1.4 * k; amb.intensity = 1 - .35 * k; }); asleep = true; dusk.offsetWidth; dusk.classList.add('on'); };
   if (!locked) el(`<button class="round wake" aria-label="Wake up">${icon('sun')}</button>`, () => finish('wake'));
   (async () => {
     if (again) { nap(); await say('Hush. The planets are sleeping. See you tomorrow!'); return; }
