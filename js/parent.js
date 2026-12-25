@@ -24,7 +24,7 @@ export function openParent(on) {
     <div class="row"><span>효과음</span>${seg('p-sound', [[true, '켜기'], [false, '끄기']], S.sound)}</div></section>
     <section><h3>만든 행성 <small>12개까지 남고, 넘으면 오래된 것부터 사라집니다</small></h3><div class="mine">${S.mine.map((m, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}번째 행성 지우기"><img src="${m.img}" alt=""><i>지우기</i></button>`).join('') || '<p>아직 없습니다.</p>'}</div></section>
     <section><h3>오늘 다시 하기</h3><p>사용 시간과 하루 미션을 처음으로 돌립니다. 별, 카드, 정거장은 그대로 남습니다.</p><button type="button" id="p-reset">오늘 다시 하기</button></section>
-    <footer>행성 사진: Solar System Scope (CC BY 4.0), 크기를 줄여 사용. 글꼴: Quicksand, Jua, LXGW WenKai TC (OFL). 3D: three.js (MIT). 음성: Qwen3-TTS (영어·한국어, Apache 2.0), Matcha-TTS와 Baker 음성 자료 (중국어, 비상업용)로 만든 합성 음성. 행성의 크기와 거리는 화면에 맞게 줄였습니다.</footer></div>`;
+    <footer>행성 사진과 별 지도: Solar System Scope (CC BY 4.0), 크기를 줄이거나 다시 그려 사용. 글꼴: Quicksand, Jua, LXGW WenKai TC (OFL). 3D: three.js (MIT). 음성: Qwen3-TTS (영어·한국어, Apache 2.0), Matcha-TTS와 Baker 음성 자료 (중국어, 비상업용)로 만든 합성 음성. 행성의 크기와 거리는 화면에 맞게 줄였습니다.</footer></div>`;
   };
   draw(); dlg.showModal();
   dlg.onclick = e => {
@@ -48,9 +48,9 @@ export function openParent(on) {
   };
   dlg.onclose = () => { dlg.innerHTML = ''; (next ?? on.change)(); };
 }
-/** A button that only answers to a 1.5 second hold. */
-export function holdButton(b, fn) {
-  let t = 0; const stop = () => { clearTimeout(t); b.classList.remove('held'); };
-  b.onpointerdown = () => { b.classList.add('held'); t = setTimeout(() => { stop(); fn(); }, 1500); }; b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
+/** A button that only answers to a 1.5 second hold. short(): it was let go too early. */
+export function holdButton(b, fn, short) {
+  let t = 0; const stop = () => { const early = !!t; clearTimeout(t); t = 0; b.classList.remove('held'); return early; };
+  b.onpointerdown = () => { stop(); b.classList.add('held'); t = setTimeout(() => { stop(); fn(); }, 1500); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => { if (stop()) short?.(); };
   b.onkeydown = e => { if (e.key === 'Enter') fn(); };
 }

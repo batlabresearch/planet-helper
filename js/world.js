@@ -2,6 +2,7 @@
 import * as THREE from './vendor/three.js';
 import { sfx, stopAll } from './sfx.js';
 import { hush } from './voice.js';
+import { loadStars, makeSpace } from './space.js';
 
 const cv = document.getElementById('gl');
 export const layer = document.getElementById('layer');
@@ -13,17 +14,20 @@ export const camera = new THREE.PerspectiveCamera(40, 1, .1, 600);
 export const T = {};                                   // textures by name
 
 export async function loadTextures(onStep) {
-  const names = ['sun', 'mercury', 'venus', 'earth', 'clouds', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'sky', 'ring'];
+  const names = ['sun', 'mercury', 'venus', 'earth', 'clouds', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'sky', 'ring', 'space'];
   const L = new THREE.TextureLoader(); let n = 0;
+  const more = loadStars().then(s => { stars = s; });
   await Promise.all(names.map(k => new Promise(r => {
     const ok = t => { if (t) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; T[k] = t; } onStep(++n / names.length); r(); };
     L.load(`tex/${k}.${k === 'ring' ? 'png' : 'jpg'}`, ok, undefined, () => ok(null));
   })));
+  await more;
 }
 
 /* ---------- sky ---------- */
-const sky = new THREE.Group(); scene.add(sky);
+const sky = new THREE.Group(); scene.add(sky); let space = null, stars = null;      // sky: a calm one for the games; space: the real one for the home screen
 export function buildSky() {
+  if (T.space && stars) scene.add(space = makeSpace(T.space, stars));
   const dome = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 20), new THREE.MeshBasicMaterial({ map: T.sky, side: THREE.BackSide, color: 0xbfe0f2, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
   dome.rotation.set(.9, 0, .5); sky.add(dome);
   for (const [n, size, o] of [[500, 1.6, .7], [90, 3.4, .95]]) {
@@ -59,6 +63,7 @@ export function go(name, params = {}) {
     close(); where = name; document.body.dataset.scene = name;
     const root = new THREE.Group(); scene.add(root);
     camera.up.set(0, 1, 0); sky.rotation.set(0, 0, 0);
+    const real = !!space && name === 'home'; if (space) space.visible = real; sky.visible = !real; scene.background.set(real ? 0x000000 : 0x0a2230);
     cur = { root, ...makers[name](params, { root, finish: r => { if (my === nav) res(r); } }) };
     resize(); veil.classList.remove('on');
   }, 260));

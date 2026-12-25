@@ -105,8 +105,8 @@ define('workshop', (_, { root, finish }) => {
   function mark(uv) {
     const { x: u, y: v } = uv; x.fillStyle = x.strokeStyle = pen; x.lineCap = x.lineJoin = 'round';
     if (tool === 'brush') {
-      const a = last ?? uv; let du = u - a.x; if (du > .5) du -= 1; if (du < -.5) du += 1; const n = Math.max(1, Math.ceil(Math.hypot(du * cw, (v - a.y) * ch) / 5));
-      for (let i = 1; i <= n; i++) stamp(a.x + du * i / n, a.y + (v - a.y) * i / n, () => { x.beginPath(); x.arc(0, 0, 17, 0, 7); x.fill(); }); last = uv.clone(); sfx.brush(sx, sy);
+      const a = last ?? uv; let du = u - a.x; if (du > .5) du -= 1; if (du < -.5) du += 1; const n = Math.max(1, Math.ceil(Math.hypot(du * cw, (v - a.y) * ch) / 3));
+      for (let i = 1; i <= n; i++) stamp(a.x + du * i / n, a.y + (v - a.y) * i / n, () => { x.beginPath(); x.arc(0, 0, 8.5, 0, 7); x.fill(); }); last = uv.clone(); sfx.brush(sx, sy);
     } else if (tool === 'stripe') { x.beginPath(); const y0 = (1 - v) * ch; for (let i = 0; i <= 64; i++) x.lineTo(i / 64 * cw, y0 - 17 + Math.sin(i / 64 * 6.283 * 4) * 5); for (let i = 64; i >= 0; i--) x.lineTo(i / 64 * cw, y0 + 17 + Math.sin(i / 64 * 6.283 * 3) * 5); x.fill(); }
     else if (tool === 'spot') stamp(u, v, () => { x.beginPath(); x.arc(0, 0, 40, 0, 7); x.fill(); x.globalAlpha = .22; x.fillStyle = '#000'; x.beginPath(); x.arc(4, 4, 29, 0, 7); x.fill(); x.globalAlpha = 1; });
     else if (tool === 'swirl') stamp(u, v, () => { x.lineWidth = 9; x.beginPath(); for (let i = 0; i < 60; i++) { const a = i * .24, r = 3 + i * .8; x.lineTo(Math.cos(a) * r * 1.2, Math.sin(a) * r * .8); } x.stroke(); });

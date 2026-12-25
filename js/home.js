@@ -25,7 +25,7 @@ define('home', ({ quiet = false, show = null, demo = false }, { root, finish }) 
 
   let az = .5, elv = W > H ? .62 : 1.05, zoom = 1, vaz = 0, clock = 0, run = 1, foc = null, f = 0, fact = 0, facts = [];
   const A = new THREE.Vector3(), B = new THREE.Vector3(), LA = new THREE.Vector3(), LB = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-  const place = () => { for (const p of all) { const u = p.userData; if (u.orbit) { const a = u.a - clock * u.speed * .09; p.position.set(Math.cos(a) * u.orbit, 0, Math.sin(a) * u.orbit); } } };
+  const place = () => { for (const p of all) { const u = p.userData; if (u.orbit) { const a = u.a - clock * u.speed * .108; p.position.set(Math.cos(a) * u.orbit, 0, Math.sin(a) * u.orbit); } } };
   function cam() {
     const d = fit(far * 2.12, far * 2 * Math.sin(elv) + 9) * zoom; A.set(Math.sin(az) * Math.cos(elv), Math.sin(elv), Math.cos(az) * Math.cos(elv)).multiplyScalar(d); LA.set(0, demo ? 0 : -far * .07, 0);
     if (foc) {

@@ -53,7 +53,8 @@ function parent() {
   if (!players.length) return; hush();
   openParent({ change: () => { showStars(); showMe(); if (start.hidden) home({ quiet: true }); else drawList(enter, () => form(null)); }, list: who, form });
 }
-$('#gear').innerHTML = icon('gear'); holdButton($('#gear'), parent);
+$('#gear').innerHTML = icon('gear'); const hint = $('#hint'); let hintT = 0;
+holdButton($('#gear'), () => { hint.classList.remove('on'); parent(); }, () => { hint.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => hint.classList.remove('on'), 3000); });
 
 /* ---------- who is playing ---------- */
 /** Has to be called by a touch: only then the browser allows sound and the full screen. */
