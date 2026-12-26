@@ -3,8 +3,8 @@
 import WORDS from './words.js';
 import { hub } from './hub.js';
 export const LANGS = ['en', 'ko', 'zh'], HTML = { en: 'en', ko: 'ko', zh: 'zh-CN' };
-/** The languages the guide speaks so far. Chinese ('zh') joins when all of its sentences are recorded; then also in YENA/js/kids.js. */
-export const GUIDES = ['en', 'ko'];
+/** The languages the guide speaks; the same list as in YENA/js/kids.js. */
+export const GUIDES = ['en', 'ko', 'zh'];
 const KEY = 'helper-lang', read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 /** say: the language of the sentences. words: the languages of the names, always in the order English, Korean, Chinese. */
 export const lang = { say: 'en', words: [...LANGS] };
@@ -29,7 +29,7 @@ export const names = (o, not) => lang.words.filter(l => l !== not).map((l, i) =>
 /* ---------- the parent screen ---------- */
 const NAME = { en: '영어', ko: '한국어', zh: '중국어' }, row = (t, k, on, group, list = LANGS) => `<div class="row"><span>${t}</span><div class="seg" role="group" aria-label="${t}">${list.map(l => `<button type="button" data-${k}="${l}" aria-pressed="${on(l)}">${NAME[l]}</button>`).join('')}</div></div>${group ?? ''}`;
 /** what: '행성 이름' and so on. */
-export const langRows = what => `${row('설명 언어', 'say', l => l === lang.say, '<p>놀이 방법과 이야기를 들려주는 언어입니다. 하나만 고릅니다. 한국어를 처음 고르면 음성을 내려받으므로 인터넷이 필요합니다.</p>', GUIDES)}${row('단어 읽기', 'word', l => lang.words.includes(l), `<p>${what} 읽어 줄 언어입니다. 여러 개를 고르면 영어, 한국어, 중국어 순서로 읽습니다. 적어도 하나는 켜져 있어야 합니다.${hub ? ' 두 설정은 이 아이디로 노는 네 앱에 모두 적용됩니다.' : ''}</p>`)}`;
+export const langRows = what => `${row('설명 언어', 'say', l => l === lang.say, '<p>놀이 방법과 이야기를 들려주는 언어입니다. 하나만 고릅니다. 한국어나 중국어를 처음 고르면 음성을 내려받으므로 인터넷이 필요합니다.</p>', GUIDES)}${row('단어 읽기', 'word', l => lang.words.includes(l), `<p>${what} 읽어 줄 언어입니다. 여러 개를 고르면 영어, 한국어, 중국어 순서로 읽습니다. 적어도 하나는 켜져 있어야 합니다.${hub ? ' 두 설정은 이 아이디로 노는 네 앱에 모두 적용됩니다.' : ''}</p>`)}`;
 /** True when the button b was one of the language buttons. */
 export function langTap(b) {
   const { say, word: w } = b.dataset; if (say) { setLang({ say }); return true; } if (!w) return false;
