@@ -1,4 +1,4 @@
-// On the web the three Helper apps share one front page, the Helper Market. Who plays is chosen there, once, so an app has no list of its own.
+// On the web the three Helper apps share one front page, the Rabbit Market. Who plays is chosen there, once, so an app has no list of its own.
 // Inside Claude there is no such page: there `hub` is false, and the app asks who is playing by itself. This file is the same in all three apps.
 export const hub = /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname) && !!document.querySelector('link[rel=manifest]');
 /** The address of the market, seen from an app. */
@@ -11,7 +11,7 @@ const TREE = '<svg viewBox="0 0 100 100"><path d="M43 78h14v14H43z" fill="#8a5a3
 /** The picture of the child that was chosen on the market. own: the picture from this app. */
 export const face = (p, own) => hub && /^[a-z]+$/.test(p?.face ?? '') ? `${MARKET}pics/face/${p.face}.webp` : own ?? '';
 /** The button that leads back to the market. leave() is called first, to stop the voice. */
-export function marketButton(leave) { if (!hub) return; const b = document.createElement('button'); b.id = 'market'; b.className = 'round'; b.setAttribute('aria-label', 'Helper Market'); b.innerHTML = TREE; b.onclick = () => { leave(); toMarket(); }; document.body.append(b); }
+export function marketButton(leave) { if (!hub) return; const b = document.createElement('button'); b.id = 'market'; b.className = 'round'; b.setAttribute('aria-label', 'Rabbit Market'); b.innerHTML = TREE; b.onclick = () => { leave(); toMarket(); }; document.body.append(b); }
 
 /* ---------- letters stay whole, and SKIP covers nothing ---------- */
 const layer = document.getElementById('layer'), GROUP = '.paper:not(.one),.whys,.side,.order', TEXT = '.line>span:not(.ear):not(.art):not(.swatch):not(.numeral),.why>span,.truth>span:not(.ear),.truth>.tap';
