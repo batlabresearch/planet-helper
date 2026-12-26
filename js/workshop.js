@@ -1,5 +1,6 @@
 // Planet workshop: mix a color, draw with a finger, add rings and moons, then send it to the sky.
 // Stages 2 to 4 bring an order to fill; stage 4 has to be read. Stage 5 is a lab: guess, test, and change one thing until water stays water.
+import { tr } from './lang.js';
 import { THREE, define, camera, fit, tween, wait, ease, el, burst, cast, toScreen, pxPer, free, W, H } from './world.js';
 import { makePlanet, lights } from './models.js';
 import { say } from './voice.js';
@@ -123,7 +124,7 @@ define('workshop', (_, { root, finish }) => {
 
   /** The lab: guess first, then see what the water really does. */
   async function test() {
-    if (busy) return; busy = true; const real = waterIs(zone, look.air), box = el(`<div class="whys guess">${['ice', 'water', 'steam'].map(k => `<button class="why" data-g="${k}">${icon(k)}<span>${k}</span></button>`).join('')}</div>`); tray.classList.add('away'); say(SHOP.guess);
+    if (busy) return; busy = true; const real = waterIs(zone, look.air), box = el(`<div class="whys guess">${['ice', 'water', 'steam'].map(k => `<button class="why" data-g="${k}">${icon(k)}<span>${tr(k)}</span></button>`).join('')}</div>`); tray.classList.add('away'); say(SHOP.guess);
     const g = await new Promise(res => { box.onclick = e => { const b = e.target.closest('button'); if (b) { sfx.tap(); res(b.dataset.g); } }; }); box.remove();
     document.querySelector('.thermo')?.remove(); const deg = degrees(zone, look.air), t = el(`<div class="thermo"><i></i><b>0</b></div>`), goal = land(cw, ch, real); ({ ice: sfx.ice, water: sfx.water, steam: sfx.boil })[real]();
     let done = 0; await tween(1700, k => { const a = (k - done) / Math.max(.001, 1 - done); done = k; x.globalAlpha = Math.min(1, Math.max(0, a)); x.drawImage(goal, 0, 0); x.globalAlpha = 1; map.needsUpdate = true; t.querySelector('b').textContent = Math.round(deg * k) + '°'; t.style.setProperty('--t', Math.max(4, Math.min(100, (deg * k + 70) / 2.8)) + '%'); }, ease.line);

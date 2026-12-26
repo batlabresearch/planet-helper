@@ -1,5 +1,6 @@
 // Planet bath: rub the goo off, then find out who it is.
 // After the bath: stage 2 reads a word, stage 3 finds the reason, stage 4 reads sentences, stage 5 reads a table.
+import { tr, word, plate as names } from './lang.js';
 import { THREE, define, camera, fit, tween, wait, ease, el, burst, toScreen, pxPer, free, flag, W, H } from './world.js';
 import { makePlanet, lights } from './models.js';
 import { say, talking } from './voice.js';
@@ -14,7 +15,7 @@ import { makeFoam } from './foam.js';
 
 const GOO = [['#7b5236', '#a9764c', 'Oh no, mud!'], ['#3f8f4f', '#6fc46a', 'Yuck, green slime!'], ['#c94f82', '#f08bb0', 'Look, sticky strawberry jam!'], ['#4a4f5c', '#7d8494', 'Achoo! So much dust!']];
 let lastGoo = -1, recent = []; const told = {};
-const plate = o => `<b>${BY[o].en}</b><span><i lang="ko">${BY[o].ko}</i><i lang="zh-CN">${BY[o].zh}</i></span>`;
+const plate = o => names(BY[o]);
 
 define('bath', ({ avoid, rounds = 2 }, { root, finish }) => {
   lights(root, { sun: 3, sky: .8 });
@@ -74,7 +75,7 @@ define('bath', ({ avoid, rounds = 2 }, { root, finish }) => {
   /** The planet tells two things about itself. Both lines stay on the screen, and the one being read lights up. Next time it is another pair. */
   async function tell() {
     const n = told[id] = ((told[id] ?? Math.random() * 3 | 0) + 1) % 3, two = BY[id].facts.filter((_, i) => i !== n);
-    const box = el(`<div class="facts on${st > 3 ? ' beside' : ''}">${two.map(t => `<p>${t}</p>`).join('')}</div>`); await readAll(two.map((t, i) => [box.children[i], t]));
+    const box = el(`<div class="facts on${st > 3 ? ' beside' : ''}">${two.map(t => `<p>${tr(t)}</p>`).join('')}</div>`); await readAll(two.map((t, i) => [box.children[i], t]));
     box.classList.remove('on'); await say('Thank you!'); box.remove();
   }
   function ask() {
@@ -112,10 +113,10 @@ define('bath', ({ avoid, rounds = 2 }, { root, finish }) => {
     if (st === 2) { await new Promise(r => { named = r; ask(); }); measure(); }
     else { face(); await tween(500, k => { ak = k; }); measure(); await say(`I am {${id}}.`); }
     if (st === 2) {
-      const [yes, no] = WORDS[id], good = pick(yes); box = el(`<div class="words">${shuffle([good, ...shuffle(no).slice(0, 2)]).map(w => `<button class="word" data-n="${w}">${w.slice(0, -1).toLowerCase()}</button>`).join('')}</div>`);
+      const [yes, no] = WORDS[id], good = pick(yes); box = el(`<div class="words">${shuffle([good, ...shuffle(no).slice(0, 2)]).map(w => `<button class="word" data-n="${w}">${word(w)}</button>`).join('')}</div>`);
       const b = await choose(box, b => b.dataset.n === good, async b => { if (await say(b.dataset.n)) say(G.no); }, () => say(G.ask)); await say(`Yes! ${b.dataset.n}`); box.remove();
     } else if (st === 3) {
-      const [q, yes, ...no] = WHY[id], card = ([k, t]) => `<button class="why" data-n="${k}" data-t="${t}">${icon(k)}<span>${t}</span></button>`;
+      const [q, yes, ...no] = WHY[id], card = ([k, t]) => `<button class="why" data-n="${k}" data-t="${t}">${icon(k)}<span>${tr(t)}</span></button>`;
       box = el(`<div class="whys">${shuffle([yes, ...no]).map(card).join('')}</div>`); let list = [...box.children];
       await choose(box, b => b.dataset.n === yes[0], b => say(`${b.dataset.t} ${G.no}`), async () => { if (await say(q)) readAll(list.map(b => [b, b.dataset.t])); }); await say(G.why); box.remove();
       box = el(`<div class="whys two">${[['rocky', 'rocky planet'], ['giant', 'giant planet']].map(card).join('')}</div>`); const kind = giant(id) ? 'giant' : 'rocky';

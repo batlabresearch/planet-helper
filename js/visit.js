@@ -1,4 +1,5 @@
 // Talking with today's planet between the missions, and the prize at the end.
+import { plate } from './lang.js';
 import { define, camera, fit, tween, wait, ease, el, burst, W, H } from './world.js';
 import { makePlanet, lights, PIC } from './models.js';
 import { say } from './voice.js';
@@ -25,7 +26,7 @@ define('visit', ({ mode }, { root, finish }) => {
     if (mode === 'prize') {
       sfx.yay(); burst(W / 2, H * .4, 40); const had = S.cards[id] ?? 0, n = Math.min(3, had + 1), fact = had < 3 ? BY[id].facts[n - 1] : pick(BY[id].facts); S.cards[id] = n; const got = earn(2); S.visits++; d.step = 4; save(); document.dispatchEvent(new Event('stars'));
       tween(600, k => { side = k; });
-      const c = el(`<div class="prize"><div class="card big"><div class="pic"><img src="${PIC[id]}" alt=""></div><b>${BY[id].en}</b><span><i lang="ko">${BY[id].ko}</i><i lang="zh-CN">${BY[id].zh}</i></span><em>${[1, 2, 3].map(i => `<u class="${i <= n ? 'on' : ''}">${icon('star')}</u>`).join('')}</em></div><button class="done" aria-label="Go to the station">${icon('station')}</button></div>`); c.querySelector('button').onclick = () => { sfx.tap(); finish('station'); };
+      const c = el(`<div class="prize"><div class="card big"><div class="pic"><img src="${PIC[id]}" alt=""></div>${plate(BY[id])}<em>${[1, 2, 3].map(i => `<u class="${i <= n ? 'on' : ''}">${icon('star')}</u>`).join('')}</em></div><button class="done" aria-label="Go to the station">${icon('station')}</button></div>`); c.querySelector('button').onclick = () => { sfx.tap(); finish('station'); };
       await say(`You did it! Here is my card. {${id}}! ${fact}`); say(got ? 'You have new stars! Tap the button to go to your space station!' : 'Tap the button to go to your space station!');
     }
   })();
