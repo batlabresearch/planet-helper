@@ -5,6 +5,7 @@ import { esc } from './players.js';
 import { AGES, ABOUT } from './stages.js';
 import { sample, loadMore } from './voice.js';
 import { unlock } from './sfx.js';
+import { hub, toMarket, face } from './hub.js';
 import { icon } from './icons.js';
 const dlg = document.getElementById('parent');
 const seg = (id, list, val) => `<div class="seg" id="${id}" role="group">${list.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === val}">${t}</button>`).join('')}</div>`;
@@ -15,8 +16,8 @@ export function openParent(on) {
   const draw = () => {
     const d = day(), all = AGES.findIndex((_, i) => Object.keys(ABOUT).every(k => S.stage[k] === i + 1)) + 1;
     dlg.innerHTML = `<div class="sheet"><header><h2>부모 화면</h2><button type="button" id="p-close" aria-label="닫기">닫기</button></header>
-    <section><h3>아이디</h3><div class="ids">${players.map((p, i) => `<div class="id ${p === me ? 'on' : ''}"><img src="${PIC[p.pic] ?? ''}" alt=""><b>${esc(p.name)}</b><small>별 ${peek(p).stars}개</small><span>${p === me ? '<em>사용 중</em>' : `<button type="button" data-id="${i}" data-do="use">바꾸기</button>`}<button type="button" data-id="${i}" data-do="edit">고치기</button><button type="button" data-id="${i}" data-do="cut">지우기</button></span></div>`).join('')}</div>
-    ${players.length < MOST ? '<button type="button" id="p-new">새 아이디 만들기</button>' : ''}<p>별, 카드, 정거장, 만든 행성, 단계, 사용 시간이 아이디마다 따로 저장됩니다. 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. <strong>아래 설정은 사용 중인 아이디에만 적용됩니다.</strong></p></section>
+    <section><h3>아이디</h3>${hub ? `<div class="ids"><div class="id on"><img src="${face(me, PIC[me.pic])}" alt=""><b>${esc(me.name)}</b><small>별 ${S.stars}개</small><span><button type="button" id="p-market">아이디 바꾸기</button></span></div></div><p>아이디는 Helper Market에서 한 번에 만들고 고칩니다. 공룡, 행성, 무지개 앱이 같은 아이디를 씁니다. <strong>아래 설정은 이 아이디에만 적용됩니다.</strong></p>` : `<div class="ids">${players.map((p, i) => `<div class="id ${p === me ? 'on' : ''}"><img src="${PIC[p.pic] ?? ''}" alt=""><b>${esc(p.name)}</b><small>별 ${peek(p).stars}개</small><span>${p === me ? '<em>사용 중</em>' : `<button type="button" data-id="${i}" data-do="use">바꾸기</button>`}<button type="button" data-id="${i}" data-do="edit">고치기</button><button type="button" data-id="${i}" data-do="cut">지우기</button></span></div>`).join('')}</div>
+    ${players.length < MOST ? '<button type="button" id="p-new">새 아이디 만들기</button>' : ''}<p>별, 카드, 정거장, 만든 행성, 단계, 사용 시간이 아이디마다 따로 저장됩니다. 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. <strong>아래 설정은 사용 중인 아이디에만 적용됩니다.</strong></p>`}</section>
     <section><h3>하루 사용 시간</h3>${seg('p-limit', [[10, '10분'], [15, '15분'], [20, '20분'], [30, '30분'], [0, '제한 없음']], S.limit)}<p>오늘 ${Math.round(d.used / 60)}분 썼습니다. 시간이 되어도 하던 놀이와 하루 미션은 마친 뒤 행성들이 잠듭니다. 잠든 뒤에 시간을 늘리면 이어서 놀 수 있습니다.</p></section>
     <section><h3>나이별 단계</h3>${seg('p-age', AGES.map((t, i) => [i + 1, t]), all)}<p>나이를 누르면 놀이가 모두 그 단계로 바뀝니다. 놀이마다 따로 고를 수도 있습니다. 단계를 바꿔도 별, 카드, 정거장은 그대로 남습니다.</p>
     ${Object.entries(ABOUT).map(([k, [name, list]]) => `<div class="game"><div class="row"><span>${name}</span>${seg('s-' + k, list.map((_, i) => [i + 1, `${i + 3}세`]), S.stage[k])}</div><p>${list[S.stage[k] - 1]}</p>${easy(k) ? `<p class="up">최근 세 번을 거의 틀리지 않았습니다. 만 ${S.stage[k] + 3}세 단계로 올려 볼 만합니다.</p>` : ''}${FINE[k] && S.stage[k] === 1 ? `<div class="row fine"><span>${FINE[k][0]}</span>${seg('p-' + k, FINE[k][1].map(n => [n, n]), S.level[k])}</div>` : ''}</div>`).join('')}</section>
@@ -30,6 +31,7 @@ export function openParent(on) {
   dlg.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const g = b.parentElement.id, v = b.dataset.v;
     if (b.id === 'p-close') return dlg.close();
+    if (b.id === 'p-market') { next = toMarket; return dlg.close(); }
     if (b.id === 'p-new') { next = () => on.form(null); return dlg.close(); }
     if (b.dataset.do) {
       const p = players[+b.dataset.id], y = dlg.scrollTop;
@@ -48,9 +50,15 @@ export function openParent(on) {
   };
   dlg.onclose = () => { dlg.innerHTML = ''; (next ?? on.change)(); };
 }
-/** A button that only answers to a 1.5 second hold. short(): it was let go too early. */
+/** A button for parents: keep the finger on it for 1.5 seconds. The ring starts at once and fills fast, then slowly, so that even a short tap shows that one has to go on pressing.
+ *  short(): the finger was lifted too early. The ring itself is drawn by common.css, from --fill. */
 export function holdButton(b, fn, short) {
-  let t = 0; const stop = () => { const early = !!t; clearTimeout(t); t = 0; b.classList.remove('held'); return early; };
-  b.onpointerdown = () => { stop(); b.classList.add('held'); t = setTimeout(() => { stop(); fn(); }, 1500); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => { if (stop()) short?.(); };
+  const MS = 1500, full = t => .55 * (1 - Math.exp(-12 * t)) + .45 * t; let timer = 0, from = 0, now = 0, turn = 0;
+  const show = v => { now = v; b.style.setProperty('--fill', `${(v * 100).toFixed(1)}%`); b.classList.toggle('gauge', v > 0); };
+  const fill = () => { if (!timer) return; show(Math.min(1, full((performance.now() - from) / MS))); turn = requestAnimationFrame(fill); };
+  const drain = () => { cancelAnimationFrame(turn); const t0 = performance.now(), v = now, down = () => { if (timer) return; const k = Math.min(1, (performance.now() - t0) / 420); show(v * (1 - k * k)); if (k < 1) turn = requestAnimationFrame(down); }; down(); };
+  const stop = () => { const early = !!timer; clearTimeout(timer); timer = 0; b.classList.remove('held'); return early; };
+  b.onpointerdown = () => { stop(); cancelAnimationFrame(turn); b.classList.add('held'); from = performance.now(); timer = setTimeout(() => { stop(); cancelAnimationFrame(turn); show(0); fn(); }, MS); show(.06); fill(); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => { if (stop()) { drain(); short?.(); } };
   b.onkeydown = e => { if (e.key === 'Enter') fn(); };
 }

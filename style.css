@@ -39,7 +39,7 @@ body:is([data-scene=home],[data-scene=station]) #stars{display:flex}body:has(#st
 #play{width:clamp(120px,24vmin,190px);aspect-ratio:1;border-radius:50%;padding:clamp(28px,5.4vmin,42px);background:var(--red);box-shadow:0 10px 0 var(--reddeep);display:none}#play:active{transform:translateY(8px);box-shadow:0 2px 0 var(--reddeep)}
 .ready.new #play{display:block;animation:beat 1.8s infinite ease-in-out}.ready .load{display:none}
 .load{width:240px;height:14px;border-radius:9px;background:rgba(255,241,214,.2);overflow:hidden}.load i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px}
-#gear{position:fixed;right:74px;bottom:18px;width:52px;height:52px;padding:11px;border-radius:50%;background:rgba(255,241,214,.5);z-index:7;display:none}#gear.held{background:var(--sun);transform:scale(1.35);transition:transform 1.5s,background .3s}
+#gear{position:fixed;right:74px;bottom:18px;width:52px;height:52px;padding:11px;border-radius:50%;background:rgba(255,241,214,.5);z-index:7;display:none}
 body:has(#start:not([hidden])) #gear,body:is([data-scene=home],[data-scene=bedtime]) #gear{display:block}
 
 /* home */
@@ -55,7 +55,7 @@ body:has(#start:not([hidden])) #gear,body:is([data-scene=home],[data-scene=bedti
 .hand{position:absolute;left:0;top:0;opacity:0;transition:opacity .2s;pointer-events:none;transform-origin:0 0}.hand.on{opacity:1}.hand>svg{position:absolute;width:clamp(84px,15vmin,124px);height:auto;left:0;top:0;transform:translate(-49%,-4%) rotate(-14deg);transform-origin:49% 4%;filter:drop-shadow(0 6px 0 rgba(11,29,41,.35))}
 .carry{position:absolute;width:clamp(120px,21vmin,180px);transform:translate(-50%,-50%)}
 .tags{display:flex;gap:14px;justify-content:center;width:max-content;transform:translateX(-50%);margin-left:50%}.tag{background:var(--cream);color:var(--ink);border-radius:28px;padding:13px clamp(16px,2.6vw,34px);text-align:center;box-shadow:0 6px 0 var(--edge)}
-.skip{position:absolute;right:26px;bottom:26px;height:calc(var(--u)*1.15);border-radius:99px;padding:0 calc(var(--u)*.46);font-size:calc(var(--u)*.48);line-height:1.2;letter-spacing:.05em;color:#fff;background:var(--red);box-shadow:0 8px 0 var(--reddeep);animation:beat 1.8s infinite}
+
 .help{top:calc(var(--u) + 40px);padding:.06em 0 0;font-size:calc(var(--u)*.6);line-height:1;width:calc(var(--u)*.8);height:calc(var(--u)*.8);left:calc(20px + var(--u)*.1)}
 
 /* countdown */
@@ -176,8 +176,6 @@ body[data-scene=home]:has(#start[hidden]) #me{display:flex}#me[hidden]{display:n
 .ids{display:grid;gap:8px;margin-bottom:12px}.id{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:0 12px;padding:8px 10px;border-radius:14px;background:#f4f7f8}.id.on{background:#e2f2ef}.id img{grid-row:1/3;width:44px;height:44px;border-radius:50%;background:#12303f}.id b{font-family:UiName,Ui,sans-serif!important;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.id small{grid-column:2}.id span{grid-column:3;grid-row:1/3;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}.id em{font-style:normal;font-weight:700;color:#1b7a4b}.sheet .id button{background:#fff;padding:0 14px}.sheet .id .sure{background:#c0341a;color:#fff}
 @media(orientation:portrait){.join .pics{grid-template-columns:repeat(4,1fr)}.join .pics button{aspect-ratio:1.35}.id{grid-template-columns:44px 1fr}.id span{grid-column:1/-1;grid-row:3;margin-top:6px}.id img{grid-row:1/3}}
 /* the settings button: a ring fills while it is held; let go too early and it says what to do; nothing to set before there is an ID */
-#gear::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(var(--sun) var(--held),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));opacity:0}#gear.held::before{opacity:1;animation:hold 1.5s linear forwards}
-@property --held{syntax:'<percentage>';inherits:false;initial-value:0%}@keyframes hold{from{--held:0%}to{--held:100%}}
 #hint{position:fixed;right:24px;bottom:98px;z-index:8;padding:11px 18px;border-radius:18px;background:var(--cream);color:var(--ink);box-shadow:0 5px 0 var(--edge);font:700 18px/1.35 Ui,system-ui,'Noto Sans KR','Malgun Gothic',sans-serif;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}#hint.on{opacity:1;transform:none}
 body:has(#start.new:not([hidden])) #gear,body:has(#start:not(.ready)) #gear{display:none}
 @media(orientation:portrait){#hint{bottom:calc(12.4vw + 122px)}}@media(orientation:landscape) and (max-width:1000px){#hint{bottom:calc(var(--u) + 118px)}}
@@ -196,7 +194,7 @@ body:has(.dusk.on) #gear:not(.held){opacity:.35;transition:opacity 12s}body:has(
 .order{padding:10px;gap:7px}.order .line{font-size:17px;padding:7px 8px;gap:8px;border-radius:15px}.order .line .ear{width:26px}.order .line>svg:not(.ear svg),.swatch{width:36px;height:36px}
 #layer .tabs.low{left:16px;right:16px;bottom:auto;transform:none;display:flex;justify-content:center;gap:10px}#layer .tabs.low button{width:52px;height:52px}.tabs.low~.inset{left:auto;right:20px;top:112px;width:84px}}
 /* pressing: every button answers at once, and the area that can be pressed is a little larger than the picture */
-button.down,.steps .down{filter:brightness(.88)}.ink.down{transform:scale(1.3)}.skip.down{animation:none;transform:translateY(5px);box-shadow:0 2px 0 var(--reddeep)}
+button.down,.steps .down{filter:brightness(.88)}.ink.down{transform:scale(1.3)}
 .tabs button,.tool,.ink,.mini,.pot,.dock button,.done{position:relative}.tabs button::after,.tool::after,.ink::after,.mini::after,.pot::after,.dock button::after,.round::after,.done::after,.skip::after,#gear::after{content:"";position:absolute;inset:-6px;border-radius:inherit}.round::after,.done::after,.skip::after{inset:-12px}
 .tray .mini{width:var(--u);height:var(--u)}.mini.none{opacity:.45}
 /* the tray with the colors goes on two rows where one is too short, so that nothing hides at the side */
@@ -209,3 +207,18 @@ button.down,.steps .down{filter:brightness(.88)}.ink.down{transform:scale(1.3)}.
 #parent button,.join button{touch-action:pan-y}
 /* a phone on its side inside another page, where the wider layout of index.html is not possible: smaller buttons, side by side */
 @media(orientation:landscape) and (max-height:480px){:root{--u:48px}.tabs{left:calc(34px + var(--u));gap:8px;grid-auto-flow:column;grid-template-rows:repeat(3,auto)}.order{top:86px;gap:4px;padding:5px}.order .line{font-size:15px;line-height:1.1;padding:3px 8px;gap:8px}.order .line svg{width:20px}body:has(.tray .ink) .order{visibility:hidden}}
+
+/* The same in all Helper apps: the settings button with its ring, SKIP, and the way back to the market. */
+#gear{right:22px;width:56px;height:56px;padding:11px;background:rgba(255,241,214,.72);transform-origin:100% 100%;transition:transform .22s,background .22s}
+#gear.gauge{background:#ffc62e;transform:scale(1.5);transition:transform .13s,background .08s}
+#gear::before,.hold::before{content:'';position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(#ffc62e var(--fill,0%),rgba(16,24,48,.6) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));opacity:0;pointer-events:none}
+#gear.gauge::before,.hold.gauge::before{opacity:1}
+#hint{margin-bottom:28px}body:has(.shield) #gear{visibility:hidden}
+.skip{position:absolute;right:26px;bottom:26px;height:calc(var(--u)*1.12);border-radius:99px;padding:0 calc(var(--u)*.36) 0 calc(var(--u)*.48);display:flex;align-items:center;gap:calc(var(--u)*.14);font-size:calc(var(--u)*.52);line-height:1;letter-spacing:.04em;color:#fff1d6;background:#ff5b37;box-shadow:0 8px 0 #c93b1c;animation:beat 1.8s infinite}
+.skip svg{width:calc(var(--u)*.56);height:calc(var(--u)*.56);flex:none}
+.skip:active,.skip.down{animation:none;transform:translateY(6px);box-shadow:0 2px 0 #c93b1c}
+body[data-scene=home] .skip{bottom:calc(var(--u) + 46px)}@media(orientation:portrait){body[data-scene=home] .skip{bottom:calc(max(var(--u),12.4vw) + 46px)}}
+@media(prefers-reduced-motion:reduce){.skip{animation:none}}
+#market{left:auto;right:20px;top:18px;padding:calc(var(--u)*.1);display:none;z-index:7}body:has(#start:not([hidden])) #market{display:block}
+body[data-scene=home]:has(#start[hidden]) #market{display:block;top:var(--market);z-index:3}body:has(.shield) #market,body:has(dialog[open]) #market{visibility:hidden}
+:root{--market:calc(var(--u)*1.44 + 44px)}

@@ -1,4 +1,5 @@
 // Shows how to play: a voice explains in English while a hand shows the move. Then the game starts.
+import { icon } from './icons.js';
 import { el, flag, wait } from './world.js';
 import { say, quiet } from './voice.js';
 import { sfx } from './sfx.js';
@@ -16,7 +17,7 @@ function move(hand, how, pts) {
 /** steps: {say, how: 'tap' | 'drag' | 'rub', at: () => [points], carry: html} */
 export async function guide(steps) {
   if (flag.guide) return; flag.guide = true; let skip = false;
-  const s = el(`<div class="shield"><div class="hand"><div class="carry"></div>${HAND}</div><button class="skip">SKIP</button></div>`), hand = s.querySelector('.hand'), carry = s.querySelector('.carry');
+  const s = el(`<div class="shield"><div class="hand"><div class="carry"></div>${HAND}</div><button class="skip" aria-label="Skip">SKIP${icon('next')}</button></div>`), hand = s.querySelector('.hand'), carry = s.querySelector('.carry');
   let go; const out = new Promise(r => { go = r; }), b = s.querySelector('.skip');      // out: the game starts at once, also when a voice is still loading
   b.onclick = () => { skip = true; sfx.yay(); quiet(); go(); };
   s.addEventListener('pointerdown', e => { if (!b.contains(e.target)) b.animate([{ scale: 1 }, { scale: 1.22 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); });      // the rest of the screen waits: look, here

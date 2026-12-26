@@ -5,6 +5,7 @@ const I = {
   check: '<path d="M20 54 42 76 82 28" fill="none" stroke="#FFF1D6" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>',
   play: '<path d="M34 20Q34 12 42 16L82 44Q89 50 82 56L42 84Q34 88 34 80Z" fill="#FFF1D6"/>',
   undo: '<path d="M34 22 16 40 34 58M18 40H58Q82 40 82 60T58 80H40" fill="none" stroke="#1D2B36" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>',
+  next: '<path d="M14 24Q14 16 21 20L49 44V24Q49 16 56 20L90 46Q95 50 90 54L56 80Q49 84 49 76V56L21 80Q14 84 14 76Z" fill="#FFF1D6"/>',
   gear: '<g fill="#1D2B36"><circle cx="50" cy="50" r="27"/>' + [0, 45, 90, 135].map(a => `<rect x="42" y="10" width="16" height="80" rx="6" transform="rotate(${a} 50 50)"/>`).join('') + '</g><circle cx="50" cy="50" r="12" fill="#FFF1D6"/>',
   star: '<path d="m50 10 12.4 25.6 28 4-20.300 19.700 5 27.900L50 74l-25.100 13.200 5-27.900L9.600 39.600l28-4Z" fill="#FFC62E" stroke="#FFC62E" stroke-width="6" stroke-linejoin="round"/>',
   moon: '<path d="M64 12A40 40 0 1 0 88 66 32 32 0 0 1 64 12Z" fill="#FFC62E"/><circle cx="76" cy="26" r="5" fill="#3F7FD0"/><circle cx="88" cy="42" r="3.500" fill="#3F7FD0"/>',
