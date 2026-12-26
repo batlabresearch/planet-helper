@@ -1,5 +1,5 @@
 // Keeps the whole app on the tablet so it opens without internet. Change V when files change.
-const V = 'planet-helper-18';
+const V = 'planet-helper-19';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'fonts/en.ttf', 'fonts/ko.ttf', 'fonts/zh.ttf', 'fonts/say-ko.woff', 'fonts/say-zh.woff', 'fonts/ui.woff', 'fonts/names.woff', 'js/vendor/three.js', 'voice/index.json', 'voice/all.mp3', 'voice/more.json', 'voice/more.mp3', 'sound/fx.json', 'sound/fx.mp3',
   ...['album', 'bath', 'bedtime', 'cards', 'data', 'foam', 'fuel', 'guide', 'home', 'hub', 'icons', 'lang', 'lab', 'launch', 'main', 'models', 'parent', 'plan', 'players', 'post', 'press', 'sfx', 'space', 'stages', 'station', 'store', 'visit', 'voice', 'workshop', 'words', 'world'].map(f => `js/${f}.js`),
   ...['sun', 'mercury', 'venus', 'earth', 'clouds', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'sky', 'space'].map(f => `tex/${f}.jpg`), 'tex/ring.png', 'tex/stars.json'];
