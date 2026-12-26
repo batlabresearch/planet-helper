@@ -12,3 +12,29 @@ const TREE = '<svg viewBox="0 0 100 100"><path d="M43 78h14v14H43z" fill="#8a5a3
 export const face = (p, own) => hub && /^[a-z]+$/.test(p?.face ?? '') ? `${MARKET}pics/face/${p.face}.webp` : own ?? '';
 /** The button that leads back to the market. leave() is called first, to stop the voice. */
 export function marketButton(leave) { if (!hub) return; const b = document.createElement('button'); b.id = 'market'; b.className = 'round'; b.setAttribute('aria-label', 'Helper Market'); b.innerHTML = TREE; b.onclick = () => { leave(); toMarket(); }; document.body.append(b); }
+
+/* ---------- letters stay whole, and SKIP covers nothing ---------- */
+const layer = document.getElementById('layer'), GROUP = '.paper:not(.one),.whys,.side,.order', TEXT = '.line>span:not(.ear):not(.art):not(.swatch):not(.numeral),.why>span,.truth>span:not(.ear),.truth>.tap';
+/** The sentences of one group get one size of letters, small enough that each stands on one line. Where that would be too small to read they keep their size and break into even lines. */
+function oneLine(g) {
+  const t = [...g.querySelectorAll(TEXT)]; if (!t.length) return; const least = innerWidth < 600 || innerHeight < 480 ? 14 : 18; let k = 1;
+  g.classList.add('one-line'); t.forEach(e => { e.style.fontSize = ''; }); const size = t.map(e => parseFloat(getComputedStyle(e).fontSize)), r = document.createRange();
+  for (const e of t) { const p = e.parentElement, s = getComputedStyle(p), q = p.getBoundingClientRect(), z = q.width / p.offsetWidth || 1; r.selectNodeContents(e); const w = r.getBoundingClientRect(), left = p.matches('.why') ? q.left + parseFloat(s.paddingLeft) * z : w.left; if (w.width) k = Math.min(k, (q.right - parseFloat(s.paddingRight) * z - left) / w.width); }
+  if (k >= 1) return; if (Math.min(...size) * k < least) return g.classList.remove('one-line'); t.forEach((e, i) => { e.style.fontSize = (size[i] * k * .99).toFixed(2) + 'px'; });
+}
+/** A long name is written smaller, never cut. */
+function whole(b) { b.style.fontSize = ''; const w = b.clientWidth; if (w && b.scrollWidth > w) b.style.fontSize = Math.max(10, parseFloat(getComputedStyle(b).fontSize) * w / b.scrollWidth - .3).toFixed(1) + 'px'; }
+if (layer) {
+  new MutationObserver(l => { const all = new Set(); for (const m of l) { const a = m.target.closest?.(GROUP); if (a) all.add(a); m.addedNodes.forEach(n => { if (n.matches?.(GROUP)) all.add(n); }); } all.forEach(oneLine); }).observe(layer, { childList: true, subtree: true });
+  addEventListener('resize', () => layer.querySelectorAll(GROUP).forEach(oneLine));
+  // a long name in three languages takes two rows on an upright screen, so that it stays between the round buttons
+  const talk = document.getElementById('say'); if (talk) new MutationObserver(() => { const n = talk.querySelector('.names'); if (!n || n.classList.contains('two')) return; const home = document.querySelector('.round.help,#home')?.getBoundingClientRect(); if (innerHeight > innerWidth && n.offsetWidth > innerWidth - 2 * ((home?.right || 84) + 8)) n.classList.add('two'); }).observe(talk, { childList: true, subtree: true });
+  const me = document.getElementById('me'), ro = new ResizeObserver(l => l.forEach(x => whole(x.target))); if (me) new MutationObserver(() => { ro.disconnect(); const b = me.querySelector('b'); if (b) ro.observe(b); }).observe(me, { childList: true });
+}
+/** SKIP stays at the right edge, as low as it can be without covering a button, a table, or a place that the hand shows. */
+export function clearSkip(b, points = []) {
+  b.style.bottom = ''; const m = 10, w = b.offsetWidth, h = b.offsetHeight + 8, s = getComputedStyle(b), right = innerWidth - parseFloat(s.right), left = right - w, first = innerHeight - parseFloat(s.bottom) - b.offsetHeight;
+  const seen = [...layer.querySelectorAll('button,.nums,.paper,.order,.ten,.pile,.nametag,.choose,.track li,.steps li')].filter(e => !e.closest('.shield') && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity > .05).map(e => e.getBoundingClientRect()).filter(r => r.width && r.top < innerHeight);
+  const lowest = list => { let top = first; for (let i = 0; i < 40; i++) { const hit = list.find(r => r.left < right + m && r.right > left - m && r.top < top + h + m && r.bottom > top - m); if (!hit) return top > innerHeight * .14 ? top : null; top = hit.top - m - h - 1; } return null; };
+  const top = lowest([...seen, ...points.map(p => ({ left: p.x - 60, right: p.x + 60, top: p.y - 60, bottom: p.y + 60 }))]) ?? lowest(seen) ?? first; if (top !== first) b.style.bottom = innerHeight - top - b.offsetHeight + 'px';
+}

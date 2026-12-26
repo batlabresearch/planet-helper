@@ -3,6 +3,7 @@ import { icon } from './icons.js';
 import { el, flag, wait } from './world.js';
 import { say, quiet } from './voice.js';
 import { sfx } from './sfx.js';
+import { clearSkip } from './hub.js';
 
 const HAND = '<svg viewBox="0 0 100 130"><path d="M38 14a11 11 0 0 1 22 0v42l4-1a9 9 0 0 1 12 5 9 9 0 0 1 13 7c4 1 7 5 7 10 0 28-9 47-36 47-20 0-28-11-36-27L9 74c-4-9 6-16 14-9l15 14Z" fill="#fff" stroke="#1D2B36" stroke-width="6" stroke-linejoin="round"/><path d="M60 56v16M76 60v14M89 68v10" stroke="#1D2B36" stroke-width="5" stroke-linecap="round"/></svg>';
 export const mid = e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
@@ -21,8 +22,9 @@ export async function guide(steps) {
   let go; const out = new Promise(r => { go = r; }), b = s.querySelector('.skip');      // out: the game starts at once, also when a voice is still loading
   b.onclick = () => { skip = true; sfx.yay(); quiet(); go(); };
   s.addEventListener('pointerdown', e => { if (!b.contains(e.target)) b.animate([{ scale: 1 }, { scale: 1.22 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); });      // the rest of the screen waits: look, here
+  const points = steps.flatMap(st => { try { return (st.at?.() ?? []).filter(Boolean); } catch { return []; } });
   for (const st of steps) {
-    if (skip) break; const pts = st.at?.().filter(Boolean) ?? [], a = pts.length ? move(hand, st.how ?? 'tap', pts) : null;
+    if (skip) break; clearSkip(s.querySelector('.skip'), points); const pts = st.at?.().filter(Boolean) ?? [], a = pts.length ? move(hand, st.how ?? 'tap', pts) : null;
     hand.classList.toggle('on', !!a); carry.innerHTML = st.carry ?? ''; await Promise.race([say(st.say), out]); if (!skip) await Promise.race([wait(a ? 550 : 150), out]); a?.cancel();
   }
   s.remove(); flag.guide = false;
