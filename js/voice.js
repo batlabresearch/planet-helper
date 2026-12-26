@@ -8,15 +8,19 @@ const box = document.getElementById('say'), line = box.querySelector('p'), plate
 const cells = Object.fromEntries(['en', 'ko', 'zh'].map(l => [l, plate.querySelector('.' + l)]));
 const clips = new Map(), ready = new Map(); let older = false;      // 's:sentence' or 'n:en-mars' -> [start, length, file]
 
+/** On the very first visit the offline copy (sw.js) starts only after the guide was fetched, and would miss it: then it is asked for once more. */
+const worker = () => { try { return navigator.serviceWorker; } catch { return null; } };
+function keep(files) { const w = worker(), again = () => files.forEach(u => fetch('voice/' + u).catch(() => { })); if (w?.controller) again(); else w?.addEventListener('controllerchange', again, { once: true }); }
 /** Loads one file that holds many voice clips. The .json says where each clip starts and how long it is. */
 async function pull(json, mp3, onStep, pre) {
+  const early = pre !== 's:' && !worker()?.controller;
   for (let k = 0; k < 3; k++) try {
     const [i, r] = await Promise.all([json, mp3].map(u => fetch('voice/' + u, k ? { cache: 'reload' } : {}))); if (!i.ok || !r.ok) continue;
     const idx = await i.json(), parts = []; let n = 0;
     for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onStep?.(Math.min(1, n / idx.size)); }
     if (n !== idx.size) continue; const pack = await new Blob(parts).arrayBuffer();
     for (const t in idx.lines) clips.set(pre + t, [...idx.lines[t], pack]); for (const t in idx.names ?? {}) clips.set('n:' + t, [...idx.names[t], pack]);
-    onStep?.(1); return true;
+    if (early) keep([json, mp3]); onStep?.(1); return true;
   } catch { /* try again */ }
   onStep?.(1); return false;
 }
