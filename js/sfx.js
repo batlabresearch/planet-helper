@@ -1,14 +1,16 @@
 // Sound effects. Sounds of things that move are clips in sound/fx.mp3 (made by tools/fx.py); the little tunes are played live.
 import { S } from './store.js';
+import { speaker, keepSound } from './hub.js';
 let ac, mix, out, fx; const clips = {}, loops = {};
 export const ctx = () => ac;
 export function unlock() {
   try {
-    ac ??= new (window.AudioContext || window.webkitAudioContext)();
+    ac ??= speaker();
     if (!mix) { const c = ac.createDynamicsCompressor(); c.threshold.value = -9; c.ratio.value = 6; c.attack.value = .004; c.connect(ac.destination); mix = ac.createGain(); mix.connect(c); buses(); }
     if (ac.state !== 'running') ac.resume();
   } catch { /* the app works without sound */ }
 }
+keepSound(ctx, unlock);
 function buses() { out = ac.createGain(); out.gain.value = .32; out.connect(mix); fx = ac.createGain(); fx.gain.value = .9; fx.connect(mix); }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 
